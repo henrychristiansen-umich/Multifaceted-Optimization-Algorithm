@@ -397,10 +397,15 @@ def find_mass(args):
     with open(script_path, 'w') as f:
         f.write(script)
 
+    if cygnss:
+        upper = 400
+    else:
+        upper = 1000
+
     # Bounded optimization to minimize the RMS error by changing the mass
     result = minimize_scalar(
         lambda mass: rms_error(mass, script_path, output_path, tle_sma_t, tle_sma, tle_dsma_t, tle_dsma),
-        bounds=(0.1, 1000),
+        bounds=(0.1, upper),
         method='bounded',
         options={'xatol': tol, 'maxiter': max_iter}
     )
