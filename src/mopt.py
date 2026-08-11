@@ -400,7 +400,7 @@ def find_mass(args):
     # Bounded optimization to minimize the RMS error by changing the mass
     result = minimize_scalar(
         lambda mass: rms_error(mass, script_path, output_path, tle_sma_t, tle_sma, tle_dsma_t, tle_dsma),
-        bounds=(0.1, 10000),
+        bounds=(0.1, 1000),
         method='bounded',
         options={'xatol': tol, 'maxiter': max_iter}
     )
