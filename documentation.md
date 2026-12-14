@@ -91,7 +91,7 @@ TLE data (Space-Track "gp_history" class) are filtered by date, sorted chronolog
 closer than 5 s removed); spacecraft with fewer than 5 TLEs are discarded. dSMA/dt is computed from consecutive TLEs and
 smoothed with an interpolating spline. Orbit averages of GMAT output (every 5 orbits in MOPT) and of NRLMSISE-00/Swarm
 densities (using argument-of-latitude wraps) are used for comparison. Validation statistics are the mean absolute
-percentage error (MAPE) and the observation/model ratio.
+percentage error (MAPE) and the observation/model ratio (mean O/C, precision, and accuracy).
 
 Instrument- or software-specific information needed to interpret the data:
 The data processing and analysis scripts were developed using Python 3.12. The scripts utilize the NumPy and SciPy libraries for numerical computations, data processing, and scientific analysis. Additional Python packages include Matplotlib for data visualization, Pandas for data manipulation, tqdm for progress bars, pymsis for NRLMSISE-00 (and NRLMSIS 2.x) calls, and JSON and datetime (standard Python libraries) for data handling and time conversions. All required packages must be installed in a Python 3.12 environment to execute the scripts.
@@ -177,7 +177,6 @@ DATA-SPECIFIC INFORMATION FOR: Multifaceted-Optimization-Algorithm.zip (code fil
     TLE   Two-line element set      SMA  Semi-major axis     dSMA  Rate of change of SMA
     GMAT  General Mission Analysis Tool   OMM  Orbit Mean-elements Message (JSON from Space-Track)
     O/C   Observed-to-calculated density ratio   MAPE  Mean absolute percentage error
-- Link to GitHub repository with relevant code: [add GitHub URL for the MOA repository]
 
 
 
@@ -194,21 +193,19 @@ INSTALLATION
     (6) Modify run_moa.py to include the correct filepath to the output data folder (data_folder_path), the src folder
         (src_folder_path), and the GMAT install folder (gmat_path)
     (7) Create an account with Space-Track.org and modify run_moa.py with your username (st_usr) and password (st_pswrd)
-    (8) For validation: edit the hard-coded paths (e.g., /home/hennyc/...) at the top of the main block of the
-        validation scripts to match your system, and place Swarm density files in <data>/<event>/DENSITY_DATA/
+    (8) For validation: place Swarm density files in <data>/<event>/DENSITY_DATA/
 - System requirements: Linux (developed and run on Linux x64; GMAT-R2026a-Linux-x64), curl available on the command
   line, internet access (Space-Track), multi-core CPU recommended (MOPT and FOPT use multiprocessing Pool with all
   cores). gfortran only if MSISE-90 comparisons are desired.
 - Required libraries, packages, modules: Python 3.12; numpy, scipy, pandas, matplotlib, tqdm, pymsis; standard library
   modules json, datetime, argparse, subprocess, multiprocessing, tempfile, shutil, re, collections. GMAT R2026a
-  (gmatpy). Generate exact versions with "pip freeze > requirements.txt" in your environment.
+  (gmatpy). Versions: numpy 2.5.5, scipy 1.18.1, pandas 3.1.2, matplotlib 3.11.2, tqdm 4.70.1, pymsis 0.13.0 (install with pip install numpy scipy pandas matplotlib tqdm pymsis).
 - Setup requirements: GMAT API startup file (api_startup_file.txt, from step 2); edited paths in load_gmat.py and
   run_moa.py; Space-Track credentials; a 'Results' folder is created automatically per event. The GMAT scripts
   (mopt.script, fopt.script) reference 'SpaceWeather-All-v1.2.txt' in the GMAT data folder; this must exist.
 - Known issues:
     * Space-Track credentials are stored in plain text in run_moa.py; do not commit them to a public repository.
     * mopt.py and fopt.py rewrite the atmosphere model name inside their .script template files in place.
-    * The validation scripts contain hard-coded absolute paths and must be edited before use.
     * Only NRLMSISE00 and MSISE90 are accepted by mopt.py/fopt.py.
     * Running MOPT writes temporary GMAT files to ./temp in the current working directory.
 
@@ -221,10 +218,9 @@ USAGE
          e.g.     python run_moa.py OCT_2024 2024-10-07 2024-10-17
        Only 10-day windows are accepted. Add --split to download the 20-day quiet-time TLE request in two 10-day
        halves (useful if Space-Track limits the size of a single query).
-    3. run_moa.py logs in to Space-Track, downloads the TLEs, and writes DATES.txt. On the first run it executes MOPT
-       (producing MOPT_OUTPUT.txt). Run run_moa.py again with the same arguments to download TLEs for only the
-       converged spacecraft and execute FOPT, which writes the modified WEATHER*.txt files and figures in
-       <data_folder_path>/<event-name>/ and its Results/ subfolder.
+    3. A single call to run_moa.py runs the entire algorithm: it logs in to Space-Track, downloads the TLEs, writes
+       DATES.txt, executes MOPT (producing MOPT_OUTPUT.txt), and then executes FOPT, which writes the modified
+       WEATHER*.txt files and figures in <data_folder_path>/<event-name>/ and its Results/ subfolder.
          (Note: the quiet-time period is the 20 days before start-date; the optimization window is start-date to end-date.)
     4. (Optional) Validate against Swarm, from the validation folder:
          python run_msis.py <event-name> <A|B> NRLMSISE00
@@ -255,20 +251,19 @@ Each script contains its own header; the files written by the author carry:
 File: (see each script)
 Code Creator: Henry Christiansen
 Contact: hennyc@umich.edu
-Date executed: [YYYY-MM-DD]
-Code License: [add, e.g., MIT or CC0]
+Code License: Open Access
 
 Operating System (and version as well as bit number if appropriate) executed on: Linux x64
 
 Software Version: Python 3.12; GMAT R2026a
 
 Libraries/Dependencies:
-numpy: [version]
-scipy: [version]
-pandas: [version]
-matplotlib: [version]
-tqdm: [version]
-pymsis: [version]
+numpy: Version 2.5.5
+scipy: Version 1.18.1
+pandas: Version 3.1.2
+matplotlib: Version 3.11.2
+tqdm: Version 4.70.1
+pymsis: Version 0.13.0
 
 Data File Inputs:
 Space-Track gp_history JSON files (TLE_DATA_MOPT.json, TLE_DATA_FOPT.json, CYGNSS.json), DATES.txt,
